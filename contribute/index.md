@@ -54,7 +54,7 @@ PRs (title and body) are written in English. Commit messages — subject, body a
 - The affected modules build with `lake build`, with no errors or warnings (including remaining `sorry`).
 - The axiom audit passes:
   ```shell
-  just forgive
+  just axiom-audit
   ```
   Every declaration under `ProvabilityLogic` may reach only the axioms `forgive.yml` accepts. A
   result taken on faith needs an entry there naming it, and so does everything that depends on

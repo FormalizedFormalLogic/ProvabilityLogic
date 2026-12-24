@@ -65,9 +65,21 @@ jobs:
       - run: lake build ProvabilityLogic
       - run: lake env leanchecker ProvabilityLogic
 
-      - run: just forgive
-      - run: just import-graph
-      - run: just docs
+      # `forgive.yml` can forgive a declaration proved by `sorry`, so `sorryAx` is rejected apart.
+      - name: Audit axioms
+        run: |
+          lake exe forgive ProvabilityLogic --json "$RUNNER_TEMP/forgive.json"
+          if jq -e '.axiomsUsed | index("sorryAx")' "$RUNNER_TEMP/forgive.json" >/dev/null; then
+            echo "'sorry' is not allowed; declare the unproved statement as an 'axiom'"
+            exit 1
+          fi
+
+      - name: Generate the import graph
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        run: just import-graph
+      - name: Generate the documentation
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        run: just docs
 
       - name: Save remote cache
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -82,6 +94,7 @@ jobs:
             --repo FormalizedFormalLogic/ProvabilityLogic
 
       - name: Upload lean artifacts
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v7
         with:
           name: lean-artifacts

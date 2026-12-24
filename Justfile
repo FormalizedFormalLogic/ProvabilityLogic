@@ -20,7 +20,7 @@ cloc:
 mk-all:
     lake exe mk_all --module
 
-forgive:
+axiom-audit:
     lake exe forgive ProvabilityLogic
 
 docs:
